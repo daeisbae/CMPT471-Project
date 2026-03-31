@@ -1,0 +1,46 @@
+graph topology {
+  layout=neato;
+  overlap=false;
+  splines=true;
+  outputorder=edgesfirst;
+  bgcolor="white";
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#f7f7f7",
+    color="#333333",
+    fontname="Helvetica",
+    fontsize=11,
+    margin="0.14,0.08"
+  ];
+
+  edge [
+    color="#666666",
+    penwidth=1.4
+  ];
+
+  sw0 [
+    shape=circle,
+    style="filled",
+    fillcolor="#e8eef9",
+    label="sw0",
+    pos="0,0!",
+    width=0.9,
+    height=0.9
+  ];
+
+  c1 [label="c1\n10.0.0.11", pos="-3,1.25!"];
+  c2 [label="c2\n10.0.0.12", pos="-3,-1.25!"];
+  lb [label="lb\n10.0.0.10:9000", pos="0,2.3!"];
+  s1 [label="s1\n10.0.0.21:9001", pos="3,1.6!"];
+  s2 [label="s2\n10.0.0.22:9002", pos="3,0!"];
+  s3 [label="s3\n10.0.0.23:9003", pos="3,-1.6!"];
+
+  c1 -- sw0;
+  c2 -- sw0;
+  lb -- sw0;
+  s1 -- sw0;
+  s2 -- sw0;
+  s3 -- sw0;
+}

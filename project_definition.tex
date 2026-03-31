@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{parskip}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Adaptive Layer 4 Load Balancer with Health Checks\par}
+\end{center}
+\vspace{-0.8em}
+
+\section*{Brief Description}
+This project implements a Python Layer 4 load balancer in Mininet. It forwards TCP connections to three backend servers using round robin and least connections scheduling, based only on transport layer state. The balancer runs active health checks, detects failures from connection errors and timeouts, and returns recovered servers to service without manual changes. The implementation includes a topology with two clients, one load balancer, three backend TCP services, and scripts for automated measurement. The goals are to study availability and performance under normal traffic, backend slowdown, and server failure, and to measure latency, throughput, fairness of connection distribution, failover time, and recovery time.
+
+\section*{Design Diagram}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.6cm and 1.6cm,
+  host/.style={draw, rounded corners, align=center, minimum width=2.9cm, minimum height=1cm},
+  metric/.style={draw, align=center, minimum width=2.8cm, minimum height=1cm},
+  >={Latex[length=2mm]}
+]
+\node[host] (c1) {Client c1\\10.0.0.11};
+\node[host, below=of c1] (c2) {Client c2\\10.0.0.12};
+\node[host, right=3cm of c1.south east, anchor=west, minimum width=4.2cm, minimum height=2.1cm] (lb) {L4 Load Balancer\\VIP 10.0.0.10:9000\\Round robin / least connections\\Active and passive health checks};
+\node[host, right=3.2cm of lb.north east, anchor=west] (s1) {Backend S1\\10.0.0.21:9001};
+\node[host, below=of s1] (s2) {Backend S2\\10.0.0.22:9002};
+\node[host, below=of s2] (s3) {Backend S3\\10.0.0.23:9003};
+\node[metric, below=1.1cm of lb] (m) {Metrics\\Latency, throughput, fairness,\\failover, recovery};
+
+\draw[->] (c1.east) -- node[above] {TCP requests} (lb.west);
+\draw[->] (c2.east) -- (lb.west);
+\draw[->] (lb.east) -- (s1.west);
+\draw[->] (lb.east) -- (s2.west);
+\draw[->] (lb.east) -- (s3.west);
+\draw[->, dashed] (s3.west) -- ++(-1.1,0) node[midway, below, xshift=-0.35cm] {slow / fail};
+\draw[->] (lb.south) -- (m.north);
+\end{tikzpicture}
+}
+\end{center}
+
+\section*{Test Procedures}
+We will start a Mininet topology with two clients, one load balancer, and three backend TCP servers. Clients will generate concurrent TCP requests to the virtual IP while the balancer runs in round robin and least connections modes. Under normal load, the selected policy distributes connections across all healthy backends. During an induced slowdown on one backend, least connections sends fewer new flows to the slow server than round robin. During backend shutdown, failed servers receive no new connections, and active health checks mark them unavailable. After restart, recovered servers rejoin the pool and begin receiving traffic again. We will verify correctness with backend logs, balancer logs, per server connection counts, and tcpdump traces, then record latency, throughput, fairness, failover time, and recovery time.
+
+\end{document}
